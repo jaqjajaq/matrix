@@ -1,3 +1,9 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'sidebar',
+});
+</script>
+
 <template>
-  <h1>Hello, I am the app.</h1>
+    <h1>dashboard</h1>
 </template>

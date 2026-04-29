@@ -1,0 +1,51 @@
+<script setup lang="ts">
+const open = ref(false);
+
+const links = [{
+    label: 'Home',
+    icon: 'i-lucide-house',
+    to: '/app',
+    onSelect: () => {
+        open.value = false
+    }
+}, {
+    label: 'Learn',
+    icon: 'i-lucide-library-big',
+    to: '/app/modules',
+    onSelect: () => {
+        open.value = false
+    }
+}, {
+    label: 'Exams',
+    icon: 'i-lucide-book-open-check',
+    to: '/app/exams',
+    onSelect: () => {
+        open.value = false
+    }
+},{
+    label: 'Tutor',
+    icon: 'i-lucide-messages-square',
+    to: '/app/tutor',
+    onSelect: () => {
+        open.value = false
+    }
+}];
+</script>
+
+<template>
+    <UDashboardGroup>
+        <UDashboardSidebar>
+            <template #header="{ collapsed }">
+                <UserMenu :collapsed="collapsed" />
+            </template>
+
+            <template #default="{ collapsed }">
+                <UNavigationMenu :collapsed="collapsed" :items="links" orientation="vertical" tooltip popover />
+            </template>
+
+
+        </UDashboardSidebar>
+
+        <slot />
+    </UDashboardGroup>
+</template>
