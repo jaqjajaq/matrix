@@ -16,6 +16,13 @@ const links = [{
         open.value = false
     }
 }, {
+    label: 'Resources',
+    icon: 'i-lucide-notebook-text',
+    to: '/app/resources',
+    onSelect: () => {
+        open.value = false
+    }
+}, {
     label: 'Exams',
     icon: 'i-lucide-book-open-check',
     to: '/app/exams',
