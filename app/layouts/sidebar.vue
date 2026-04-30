@@ -29,10 +29,17 @@ const links = [{
     onSelect: () => {
         open.value = false
     }
-},{
+}, {
     label: 'Tutor',
     icon: 'i-lucide-messages-square',
     to: '/app/tutor',
+    onSelect: () => {
+        open.value = false
+    }
+}, {
+    label: 'Tokens',
+    icon: 'material-symbols:token-outline',
+    to: '/app/tokens',
     onSelect: () => {
         open.value = false
     }
@@ -48,10 +55,6 @@ const links = [{
 
             <template #default="{ collapsed }">
                 <UNavigationMenu :collapsed="collapsed" :items="links" orientation="vertical" tooltip popover />
-            </template>
-
-            <template #footer="{ collapsed }">
-                <TokenDisplay :collapsed="collapsed" />
             </template>
         </UDashboardSidebar>
 
