@@ -11,7 +11,7 @@ const links = [{
 }, {
     label: 'Learn',
     icon: 'i-lucide-library-big',
-    to: '/app/modules',
+    to: '/app/courses',
     onSelect: () => {
         open.value = false
     }

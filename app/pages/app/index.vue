@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { TabsItem } from '@nuxt/ui'
-
 definePageMeta({
   layout: 'sidebar',
 });
