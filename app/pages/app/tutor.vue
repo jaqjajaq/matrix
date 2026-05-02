@@ -109,7 +109,7 @@ const actions = ref<NavigationMenuItem[][]>([
   ],
 ])
 
-const isCollapsed = ref(false)
+const collapsed = ref(false)
 
 definePageMeta({
   layout: 'sidebar',
@@ -123,6 +123,7 @@ definePageMeta({
     }"
   >
     <template #header>
+      <!-- Header Navbar -->
       <UDashboardNavbar title="AI Tutor">
         <template #leading>
           <UDashboardSidebarCollapse />
@@ -131,6 +132,7 @@ definePageMeta({
         <template #right>
           <TokenDisplay></TokenDisplay>
 
+          <!-- Mobile Slideover for Chat History -->
           <USlideover title="Chats" close-icon="i-lucide-arrow-right">
             <UButton variant="soft" color="neutral" icon="i-lucide-messages-square" class="sm:hidden ml-2" />
 
@@ -148,43 +150,7 @@ definePageMeta({
     <template #body>
       <div class="flex flex-row h-full">
 
-        <!-- Chat History Sidebar -->
-        <div class="hidden sm:flex flex-col border-r border-default" :class="isCollapsed ? 'flex flex-col items-center py-6 w-20' : 'p-6 w-100'">
-          <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold" v-if="!isCollapsed">Chats</h1>
-
-            <UTooltip 
-              text="Open chat history"
-              :content="{
-                side: 'right',
-              }"
-            >
-              <UButton 
-                variant="ghost"
-                color="neutral"
-                icon="i-lucide-menu"
-                @click="isCollapsed = !isCollapsed"
-              />
-            </UTooltip>
-            
-          </div>
-          
-          <UNavigationMenu 
-            tooltip 
-            orientation="vertical"
-            :collapsed="isCollapsed" 
-            :items="actions"
-            :ui="isCollapsed ? {
-              linkLeadingIcon: 'text-default',
-            } : {}"
-          />
-
-          <USeparator class="my-4" v-if="!isCollapsed" />
-
-          <div class="overflow-y-auto" v-if="!isCollapsed">
-            <UNavigationMenu orientation="vertical" :collapsed="isCollapsed" :items="chats" />
-          </div>
-        </div>
+        <TutorSidebar :actions="actions" :chats="chats" />
 
         <!-- Chat Interface -->
         <UContainer>
