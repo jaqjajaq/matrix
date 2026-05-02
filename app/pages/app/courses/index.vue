@@ -10,7 +10,7 @@ const posts = ref<BlogPostProps[]>([
     title: 'UPCAT Course',
     description: 'University of the Philippines',
     image: 'https://upd.edu.ph/wp-content/uploads/2021/12/upd-oblation.jpg',
-    to: '/app',
+    to: '/app/courses/upcat',
   },
   {
     title: 'ACET Course',

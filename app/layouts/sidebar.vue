@@ -48,7 +48,15 @@ const links = [{
 
 <template>
     <UDashboardGroup>
-        <UDashboardSidebar collapsible resizable :ui="{ footer: 'border-t border-default', header: 'border-b border-default' }">
+        <UDashboardSidebar 
+            collapsible 
+            resizable 
+            :ui="{ 
+                footer: 'border-t border-default', 
+                body: 'bg-elevated/25',
+                header: 'bg-elevated/25 border-b border-default' 
+            }"
+        >
             <template #header="{ collapsed }">
                 <UserMenu :collapsed="collapsed" />
             </template>
