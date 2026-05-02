@@ -30,7 +30,7 @@ const links = [{
         open.value = false
     }
 }, {
-    label: 'Tutor',
+    label: 'AI Tutor',
     icon: 'i-lucide-messages-square',
     to: '/app/tutor',
     onSelect: () => {
