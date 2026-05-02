@@ -109,6 +109,8 @@ const actions = ref<NavigationMenuItem[][]>([
   ],
 ])
 
+const isCollapsed = ref(false)
+
 definePageMeta({
   layout: 'sidebar',
 });
@@ -134,15 +136,40 @@ definePageMeta({
 
     <template #body>
       <div class="flex flex-row h-full">
-        <div class="flex flex-col border-r border-default w-100 p-6">
-          <h1 class="text-2xl font-bold mb-2">Chats</h1>
+        <div class="flex flex-col border-r border-default" :class="isCollapsed ? 'flex flex-col items-center py-6 w-16' : 'p-6 w-100'">
+          <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold" v-if="!isCollapsed">Chats</h1>
 
-          <UNavigationMenu orientation="vertical" :items="actions" />
+            <UTooltip 
+              text="Open chat history"
+              :content="{
+                side: 'right',
+              }"
+            >
+              <UButton 
+                variant="ghost"
+                color="neutral"
+                icon="i-lucide-menu"
+                @click="isCollapsed = !isCollapsed"
+              />
+            </UTooltip>
+            
+          </div>
+          
+          <UNavigationMenu 
+            tooltip 
+            orientation="vertical"
+            :collapsed="isCollapsed" 
+            :items="actions"
+            :ui="isCollapsed ? {
+              linkLeadingIcon: 'text-default',
+            } : {}"
+          />
 
-          <USeparator class="my-4" />
+          <USeparator class="my-4" v-if="!isCollapsed" />
 
-          <div class="overflow-y-auto">
-            <UNavigationMenu orientation="vertical" :items="chats" />
+          <div class="overflow-y-auto" v-if="!isCollapsed">
+            <UNavigationMenu orientation="vertical" :collapsed="isCollapsed" :items="chats" />
           </div>
         </div>
 
