@@ -20,7 +20,15 @@ definePageMeta({
       </UDashboardNavbar>
     </template>
     <template #body>
-      <h1>dashboaryd</h1>
+      <div class="
+        rounded-4xl
+        p-8 h-64 
+        flex flex-col 
+        bg-linear-to-r from-primary/30 to-secondary/50
+      ">
+        <h1 class="text-4xl font-bold mt-auto">Welcome back, boi!</h1>
+        <h2 class="text-default/80">Continue learning</h2>
+      </div>
     </template>
     
   </UDashboardPanel>
