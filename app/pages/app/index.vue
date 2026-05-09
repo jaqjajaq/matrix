@@ -19,6 +19,7 @@ definePageMeta({
 
       </UDashboardNavbar>
     </template>
+    
     <template #body>
       <div class="
         rounded-4xl

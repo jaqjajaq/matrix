@@ -8,5 +8,8 @@ export default defineNuxtConfig({
     '@nuxt/fonts',
     '@comark/nuxt',
   ],
-  css: ['~/assets/css/main.css']
+  css: ['~/assets/css/main.css'],
+  devtools: {
+    enabled: false
+  },
 })
