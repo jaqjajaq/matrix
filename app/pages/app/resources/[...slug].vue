@@ -83,29 +83,45 @@ const items = ref<BreadcrumbItem[]>(breadcrumb)
             <!-- Category Page -->
             <div v-if="isCategory && categoryData">
                 <div class="flex items-center gap-3 mb-2">
-                    <UIcon :name="categoryData.icon" class="w-8 h-8 text-primary-500" />
-                    <h1 class="text-3xl font-bold">{{ categoryData.title }}</h1>
+                    <UIcon :name="categoryData.icon" class="w-8 h-8" />
+                    <h1 class="text-4xl font-bold">{{ categoryData.title }}</h1>
                 </div>
-                <p class="text-gray-500 mb-8">{{ categoryData.description }}</p>
+                <p class="text-muted mb-8">{{ categoryData.description }}</p>
 
                 <div class="flex flex-col gap-4">
                     <NuxtLink v-for="article in childArticles" :key="article.path" :to="`/app${article.path}`"
                         class="block focus:outline-none">
                         <UCard class="hover:ring-2 hover:ring-primary-500 cursor-pointer transition-all">
                             <h3 class="font-bold text-lg">{{ article.title }}</h3>
-                            <p class="text-sm text-gray-600">{{ article.description }}</p>
+                            <p class="text-sm text-muted">{{ article.description }}</p>
                         </UCard>
                     </NuxtLink>
                 </div>
             </div>
 
             <!-- Article Page -->
-            <div v-else-if="!isCategory && articleData" class="prose prose-primary max-w-none">
+            <template v-else-if="!isCategory && articleData">
+                <UPage>
+                    <template #default>
+                        <UPageHeader :title="articleData.title" :description="articleData.description" />
+
+                        <UPageBody>
+                            <ContentRenderer :value="articleData" />
+                        </UPageBody>
+                    </template>
+                    
+                    <template #right v-if="articleData?.body?.toc?.links?.length">
+                        <UContentToc :links="articleData.body.toc.links" />
+                    </template>
+                </UPage>
+
+                <!-- 
                 <h1>{{ articleData.title }}</h1>
                 <p class="text-gray-500 italic mb-8">{{ articleData.description }}</p>
 
                 <ContentRenderer :value="articleData" />
-            </div>
+                -->
+            </template>
         </template>
     </UDashboardPanel>
 </template>
