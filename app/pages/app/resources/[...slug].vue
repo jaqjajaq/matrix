@@ -34,6 +34,8 @@ if (isCategory) {
     const { data: children } = await useAsyncData(`children-${contentPath}`, () => queryCollection('resources').where('path', 'LIKE', `${contentPath}/%`).all())
     childArticles.value = children.value
 
+    if (!categoryData.value) await navigateTo('/app/resources');
+
     breadcrumb.push({
         label: categoryData.value.title,
         to: '/app' + contentPath,
@@ -45,6 +47,9 @@ if (isCategory) {
 
     const { data: art } = await useAsyncData(`art-${contentPath}`, () => queryCollection('resources').path(contentPath).first())
     articleData.value = art.value
+
+    if (!categoryData.value) await navigateTo('/app/resources');
+    if (!articleData.value) await navigateTo('/app' + categoryPath);
 
     breadcrumb.push({
         label: categoryData.value.title,
@@ -75,9 +80,7 @@ const items = ref<BreadcrumbItem[]>(breadcrumb)
         </template>
 
         <template #body>
-            {{ slug }}
-            {{ contentPath }}
-
+            <!-- Category Page -->
             <div v-if="isCategory && categoryData">
                 <div class="flex items-center gap-3 mb-2">
                     <UIcon :name="categoryData.icon" class="w-8 h-8 text-primary-500" />
@@ -96,18 +99,12 @@ const items = ref<BreadcrumbItem[]>(breadcrumb)
                 </div>
             </div>
 
+            <!-- Article Page -->
             <div v-else-if="!isCategory && articleData" class="prose prose-primary max-w-none">
                 <h1>{{ articleData.title }}</h1>
                 <p class="text-gray-500 italic mb-8">{{ articleData.description }}</p>
 
                 <ContentRenderer :value="articleData" />
-            </div>
-
-            <div v-else>
-                <h1 class="text-2xl font-bold">404 - Document not found</h1>
-                <p>{{ isCategory }}</p>
-                <p>data: {{ categoryData }}</p>
-                <p>{{ route.fullPath }}</p>
             </div>
         </template>
     </UDashboardPanel>
