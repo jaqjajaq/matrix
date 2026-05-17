@@ -5,9 +5,15 @@ defineProps<{
   collapsed?: boolean
 }>()
 
+const supabase = useSupabaseClient();
+const user = useSupabaseUser();
+
+console.log(`YOOOO ${user.value?.email}`)
+
+const toast = useToast();
 const colorMode = useColorMode();
 
-const user = ref({
+const userObject = ref({
   name: 'Firstname Lastname',
   avatar: {
     src: 'https://github.com/benjamincanac.png',
@@ -54,7 +60,25 @@ const items = computed<DropdownMenuItem[][]>(() => {
     },
     {
       label: 'Log out',
-      icon: 'i-lucide-log-out'
+      icon: 'i-lucide-log-out',
+      async onSelect(e: Event) {
+        e.preventDefault()
+
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+
+        if (error) {
+          console.error(error);
+          
+          toast.add({
+            color: 'error',
+            title: 'Error logging out',
+            description: error.message,
+          })
+          return;
+        }
+
+        navigateTo('/login')
+      }
     }
   ]]
 })
@@ -64,8 +88,8 @@ const items = computed<DropdownMenuItem[][]>(() => {
   <UDropdownMenu :items="items" :content="{ align: 'center', collisionPadding: 12 }"
     :ui="{ content: collapsed ? 'w-40' : 'w-(--reka-dropdown-menu-trigger-width)' }">
     <UButton v-bind="{
-      ...user,
-      label: collapsed ? undefined : user?.name,
+      ...userObject,
+      label: collapsed ? undefined : user?.email,
       trailingIcon: collapsed ? undefined : 'i-lucide-chevrons-up-down'
     }" color="neutral" variant="ghost" block :square="collapsed" class="data-[state=open]:bg-elevated" :ui="{
       trailingIcon: 'text-dimmed'

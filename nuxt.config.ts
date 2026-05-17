@@ -7,6 +7,7 @@ export default defineNuxtConfig({
     '@nuxt/content',
     '@nuxt/fonts',
     '@comark/nuxt',
+    '@nuxtjs/supabase'
   ],
   css: ['~/assets/css/main.css', "katex/dist/katex.min.css"],
   content: {
@@ -20,5 +21,24 @@ export default defineNuxtConfig({
         },
       },
     },
-  }
+  },
+
+  supabase: {
+    redirectOptions: {
+      login: '/login',
+      callback: '/confirm',
+      include: ['/app/**', '/app'],
+      exclude: [],
+      saveRedirectToCookie: false,
+    }
+  },
+
+  alias: {
+    cookie: 'cookie-es',
+  },
+  nitro: {
+    alias: {
+      cookie: 'cookie-es',
+    },
+  },
 })
