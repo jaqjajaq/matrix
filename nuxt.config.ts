@@ -41,4 +41,12 @@ export default defineNuxtConfig({
       cookie: 'cookie-es',
     },
   },
+
+  typescript: {
+    tsConfig: {
+      compilerOptions: {
+        types: ['node']
+      }
+    }
+  }
 })

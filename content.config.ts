@@ -19,6 +19,45 @@ export default defineContentConfig({
       schema: z.object({
         image: z.string()
       }),
-    })
+    }),
+
+    courses: defineCollection({
+      type: 'page',
+      source: 'courses/*.md',
+      schema: z.object({
+        image: z.string(),
+        slug: z.string(),
+        subtests: z.array(
+          z.object({
+            title: z.string(),
+            topics: z.array(z.string()),
+          })
+        ).optional(),
+        modules: z.array(z.string()).optional(),
+      })
+    }),
+    subjects: defineCollection({
+      type: 'page',
+      source: 'subjects/*/index.md',
+      schema: z.object({
+        slug: z.string(),
+      }),
+    }),
+    topic: defineCollection({
+      type: 'page',
+      source: 'subjects/*/*/index.md',
+      schema: z.object({
+        order: z.number().default(0),
+        slug: z.string(),
+      }),
+    }),
+    lesson: defineCollection({
+      type: 'page',
+      source: 'subjects/*/*/*.md',
+      schema: z.object({
+        order: z.number().default(0),
+        slug: z.string(),
+      }),
+    }),
   }
 })

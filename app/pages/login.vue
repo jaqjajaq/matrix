@@ -83,7 +83,7 @@ function onSubmit(payload: FormSubmitEvent<Schema>) {
         <UPageCard class="w-full max-w-md">
             <UAuthForm 
                 :schema="schema" 
-                title="Register" 
+                title="Login" 
                 description="Enter your credentials to login to your account."
                 icon="i-lucide-user" 
                 :fields="fields" 

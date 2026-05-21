@@ -31,6 +31,11 @@ const posts = ref<BlogPostProps[]>([
     to: '/app',
   },
 ])
+
+const route = useRoute()
+const { data: courses } = await useAsyncData(route.path, () => {
+  return queryCollection('courses').all()
+})
 </script>
 
 <template>
@@ -51,7 +56,14 @@ const posts = ref<BlogPostProps[]>([
       <h1 class="text-4xl font-bold">
         Courses
       </h1>
-      <UBlogPosts :posts="posts" />
+      <UBlogPosts>
+        <UBlogPost
+          v-for="(course, index) in courses"
+          :key="index"
+          v-bind="course"
+          :to="'courses/' + course.slug"
+        />
+      </UBlogPosts>
     </template>
     
   </UDashboardPanel>

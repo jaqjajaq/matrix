@@ -8,8 +8,6 @@ defineProps<{
 const supabase = useSupabaseClient();
 const user = useSupabaseUser();
 
-console.log(`YOOOO ${user.value?.email}`)
-
 const toast = useToast();
 const colorMode = useColorMode();
 
