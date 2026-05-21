@@ -34,7 +34,7 @@ const posts = ref<BlogPostProps[]>([
 
 const route = useRoute()
 const { data: courses } = await useAsyncData(route.path, () => {
-  return queryCollection('courses').all()
+  return queryCollection('courses').order('order', 'ASC').all()
 })
 </script>
 

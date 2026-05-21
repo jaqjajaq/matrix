@@ -27,6 +27,7 @@ export default defineContentConfig({
       schema: z.object({
         image: z.string(),
         slug: z.string(),
+        order: z.number().default(0),
         subtests: z.array(
           z.object({
             title: z.string(),
@@ -40,10 +41,11 @@ export default defineContentConfig({
       type: 'page',
       source: 'subjects/*/index.md',
       schema: z.object({
+        order: z.number().default(0),
         slug: z.string(),
       }),
     }),
-    topic: defineCollection({
+    topics: defineCollection({
       type: 'page',
       source: 'subjects/*/*/index.md',
       schema: z.object({
@@ -51,7 +53,7 @@ export default defineContentConfig({
         slug: z.string(),
       }),
     }),
-    lesson: defineCollection({
+    lessons: defineCollection({
       type: 'page',
       source: 'subjects/*/*/*.md',
       schema: z.object({

@@ -27,8 +27,8 @@ export function useCourseCurriculum(course: any) {
 
     const [subjects, topics, lessons] = await Promise.all([
       queryCollection('subjects').where('slug', 'IN', uniqueSubjects).all(),
-      queryCollection('topic').where('slug', 'IN', uniqueTopics).all(),
-      queryCollection('lesson').where('slug', 'IN', uniqueLessons).order('order', 'ASC').all()
+      queryCollection('topics').where('slug', 'IN', uniqueTopics).all(),
+      queryCollection('lessons').where('slug', 'IN', uniqueLessons).order('order', 'ASC').all()
     ])
 
     return { subjects, topics, lessons }
