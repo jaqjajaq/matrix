@@ -23,9 +23,9 @@ const links = [{
         open.value = false
     }
 }, {
-    label: 'Exams',
+    label: 'Practice',
     icon: 'i-lucide-book-open-check',
-    to: '/app/exams',
+    to: '/app/practice',
     onSelect: () => {
         open.value = false
     }
