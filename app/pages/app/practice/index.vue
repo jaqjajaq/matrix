@@ -8,15 +8,6 @@ definePageMeta({
 const fetchedQuestions = ref<any>('hey');
 
 async function fetchQuestions() {
-  /*
-  const { data: questions } = await supabase
-    .from('questions')
-    .select('*')
-    .limit(3)
-
-  fetchedQuestions.value = questions;
-  */
-
   const { data: questions, error } = await supabase.functions.invoke('create-quiz', {
     body: { config: { limit: 3 } }
   })
