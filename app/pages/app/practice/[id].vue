@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useCountdown } from '@vueuse/core';
 
 const route = useRoute();
@@ -22,21 +22,48 @@ definePageMeta({
 
 // The primary key index ensures this query fetches the data instantly
 const { data: quizData, error } = await useAsyncData(`quiz-${route.params.id}`, async () => {
-    const { data } = await supabase
+    const { data, error: queryError } = await supabase
         .from('quizzes')
         .select('questions, status')
-        .eq('id', route.params.id)
+        .eq('id', route.params.id!)
         .single();
+
+    if (queryError) throw queryError;
+
     return data;
 });
 
-const progress = ref(50);
+const currentQuestion = ref(0);
 
-const passageText = `He smiled understandingly—much more than understandingly. It was one of those rare smiles with a quality of eternal reassurance in it, that you may come across four or five times in life. It faced—or seemed to face—the whole external world for an instant, and then concentrated on you with an irresistible prejudice in your favor.
-                                He smiled understandingly—much more than understandingly. It was one of those rare smiles with a quality of eternal reassurance in it, that you may come across four or five times in life. It faced—or seemed to face—the whole external world for an instant, and then concentrated on you with an irresistible prejudice in your favor.
-                                He smiled understandingly—much more than understandingly. It was one of those rare smiles with a quality of eternal reassurance in it, that you may come across four or five times in life. It faced—or seemed to face—the whole external world for an instant, and then concentrated on you with an irresistible prejudice in your favor.
-                                He smiled understandingly—much more than understandingly. It was one of those rare smiles with a quality of eternal reassurance in it, that you may come across four or five times in life. It faced—or seemed to face—the whole external world for an instant, and then concentrated on you with an irresistible prejudice in your favor.
-                                He smiled understandingly—much more than understandingly. It was one of those rare smiles with a quality of eternal reassurance in it, that you may come across four or five times in life. It faced—or seemed to face—the whole external world for an instant, and then concentrated on you with an irresistible prejudice in your favor.`
+const question = computed(() => {
+    if (!quizData.value!.questions) return null;
+
+    return quizData.value!.questions[currentQuestion.value]
+})
+
+const progress = computed(() => currentQuestion.value + 1);
+
+const passageText = `test`
+
+function nextQuestion() {
+    const index = currentQuestion.value;
+
+    if (index < quizData.value!.questions.length - 1)
+        currentQuestion.value = index + 1;
+}
+
+function previousQuestion() {
+    const index = currentQuestion.value;
+
+    if (index > 0)
+        currentQuestion.value = index - 1;
+}
+
+function jumpToQuestion(index: number) {
+    const clampedIndex = Math.min(Math.max(index, 0), quizData.value!.questions.length);
+
+    currentQuestion.value = clampedIndex;
+}
 </script>
 
 <template>
@@ -59,54 +86,54 @@ const passageText = `He smiled understandingly—much more than understandingly.
                 <div class='flex flex-col gap-8'>
                     <!-- Question progress -->
                     <div class="text-muted font-semibold">
-                        Question 1 of 50
-                        <UProgress v-model="progress" class="mt-2" />
+                        Question {{ currentQuestion + 1 }} of {{ quizData!.questions.length }}
+                        <UProgress v-model="progress" class="mt-2" :min="0" :max="quizData!.questions.length" />
                     </div>
                     <div class="flex flex-row gap-8">
                         <!-- Optional question context/passage -->
-                        <div class="bg-elevated/25 border border-default h-full rounded-xl p-8 max-w-lg">
-                            <h1 class="text-xl font-bold mb-2">Excerpt (The Great Gatsby)</h1>
+                        <div class="bg-elevated/25 border border-default h-full rounded-xl p-8 max-w-lg" v-if="question?.group_id">
+                            <h1 class="text-xl font-bold mb-2">Group Title</h1>
                             <p class="text-sm">
                                 {{ passageText }}
                             </p>
                         </div>
 
-                        <div class="flex flex-col gap-8">
+                        <div class="flex flex-col gap-8 w-full">
                             <!-- Question text -->
                             <div class="bg-elevated/25 border border-default rounded-xl p-8">
                                 <div class="flex flex-row justify-between mb-2">
-                                    <p class="text-muted font-semibold">Question 1</p>
+                                    <p class="text-muted font-semibold">Question {{ currentQuestion + 1 }}</p>
                                     <UButton  icon="i-lucide-bookmark" size="md" color="neutral" variant="ghost" :ui="{
                                         base: 'p-1'
                                     }" />
                                 </div>
                                 <p class="text-xl">
-                                    Working alone, a veteran painter can paint a house in 8 hours. If a beginner helps, the same house can be painted in 5 hours. How long would it take for the beginner to paint the house working entirely on their own?
+                                    {{ question.question }}
                                 </p>
                             </div>
 
                             <div class="flex flex-col gap-6">
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-a" class="size-6" />
-                                    I don't know boi
+                                    {{ question.options[0] }}
                                 </div>
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-b" class="size-6" />
-                                    I don't know boi
+                                    {{ question.options[1] }}
                                 </div>
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-c" class="size-6" />
-                                    I don't know boi
+                                    {{ question.options[2] }}
                                 </div>
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-d" class="size-6" />
-                                    I don't know boi
+                                    {{ question.options[3] }}
                                 </div>
                             </div>
 
                             <div class="flex flex-row justify-between">
-                                <UButton size="xl" color="neutral" variant="subtle" leading-icon="i-lucide-arrow-left">Previous Question</UButton>
-                                <UButton size="xl" trailing-icon="i-lucide-arrow-right">Next Question</UButton>
+                                <UButton size="xl" color="neutral" variant="subtle" leading-icon="i-lucide-arrow-left" @click="previousQuestion">Previous Question</UButton>
+                                <UButton size="xl" trailing-icon="i-lucide-arrow-right" @click="nextQuestion">Next Question</UButton>
                             </div>
                         </div>
 
@@ -122,31 +149,12 @@ const passageText = `He smiled understandingly—much more than understandingly.
                     </div>
 
                     <div class="grid grid-cols-6 gap-4 place-items-center mt-4">
-                        <UButton v-for="(q, index) in Array(50).fill({ id: 'h' })" :key="q.id" class="w-fit">
+                        <UButton v-for="(q, index) in quizData!.questions" :key="q.id" class="w-fit" @click="jumpToQuestion(index)">
                             {{ index + 1 }}
                         </UButton>
                     </div>
                 </div>
             </div>
-            
-            <!-- 
-            <div v-if="quizData">
-                <div v-for="(q, index) in quizData.questions" :key="q.id">
-                    <h3>Question {{ index + 1 }}</h3>
-                    <p>{{ q.question }}</p>
-
-                    <div v-for="option in q.options" :key="option">
-                        <label>
-                            <input type="radio" :name="q.id" :value="option" />
-                            {{ option }}
-                        </label>
-                    </div>
-                </div>
-            </div>
-            <div v-else-if="error">
-                <p>Quiz record not found or link has expired.</p>
-            </div>
-            -->
         </template>
     </UDashboardPanel>
 

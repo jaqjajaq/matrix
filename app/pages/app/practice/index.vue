@@ -9,7 +9,7 @@ const fetchedQuestions = ref<any>('hey');
 
 async function fetchQuestions() {
   const { data: questions, error } = await supabase.functions.invoke('create-quiz', {
-    body: { config: { limit: 3 } }
+    body: { config: { limit: 20 } }
   })
 
   fetchedQuestions.value = questions;
