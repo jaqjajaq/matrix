@@ -17,7 +17,7 @@ const countdown = useCountdown(countdownSeconds, {
 countdown.start();
 
 definePageMeta({
-    layout: 'sidebar',
+    layout: 'sidebar'
 });
 
 // The primary key index ensures this query fetches the data instantly
@@ -107,7 +107,7 @@ function jumpToQuestion(index: number) {
                                         base: 'p-1'
                                     }" />
                                 </div>
-                                <p class="text-xl">
+                                <p class="text-xl" v-math="question.question">
                                     {{ question.question }}
                                 </p>
                             </div>
@@ -115,19 +115,19 @@ function jumpToQuestion(index: number) {
                             <div class="flex flex-col gap-6">
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-a" class="size-6" />
-                                    {{ question.options[0] }}
+                                    <span v-math="question.options[0]">{{ question.options[0] }}</span>
                                 </div>
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-b" class="size-6" />
-                                    {{ question.options[1] }}
+                                    <span v-math="question.options[1]">{{ question.options[1] }}</span>
                                 </div>
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-c" class="size-6" />
-                                    {{ question.options[2] }}
+                                    <span v-math="question.options[2]">{{ question.options[2] }}</span>
                                 </div>
                                 <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
                                     <UIcon name="gravity-ui:circle-letter-d" class="size-6" />
-                                    {{ question.options[3] }}
+                                    <span v-math="question.options[3]">{{ question.options[3] }}</span>
                                 </div>
                             </div>
 
