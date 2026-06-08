@@ -1,0 +1,113 @@
+# --- JEEPNEY PASSAGE QUESTIONS ---
+- groupRef: "pass-eng-jeepney"
+  subject: "english"
+  topic: "english/reading-comprehension"
+  lesson: "english/reading-comprehension/context-clues"
+  difficulty: 2
+  payload:
+    question_text: "As used in the passage, what does the word 'friction' most closely mean?"
+    correct_answers:
+      - "Conflict or disagreement"
+    wrong_answers:
+      - "Surface resistance"
+      - "Mechanical breakdown"
+      - "Environmental acceleration"
+
+- groupRef: "pass-eng-jeepney"
+  subject: "english"
+  topic: "english/reading-comprehension"
+  lesson: "english/reading-comprehension/inference"
+  difficulty: 3
+  payload:
+    question_text: "Based on the text, it can be inferred that the primary objection of transport groups to the PUVMP is not the modernization itself, but:"
+    correct_answers:
+      - "The economic burden of acquiring new micro-buses."
+    wrong_answers:
+      - "The transition to electric and Euro-4 engines."
+      - "The restructuring of legacy routing lines."
+      - "The environmental tracking parameters enforced by the state."
+
+- groupRef: "pass-eng-jeepney"
+  subject: "english"
+  topic: "english/reading-comprehension"
+  lesson: "english/reading-comprehension/central-theme"
+  difficulty: 1
+  payload:
+    question_text: "Which of the following best states the main idea of the passage?"
+    correct_answers:
+      - "The cultural significance of the jeepney faces complex modern challenges due to environmental and financial policy clashes."
+    wrong_answers:
+      - "Jeepneys are an inefficient byproduct of World War II military surplus that must be phased out immediately."
+      - "Electric vehicles are vastly superior to legacy diesel engines for urban commuting networks."
+      - "Filipino operators reject modern engineering updates because of traditional artisan designs."
+
+# --- PLANT EXPERIMENT QUESTIONS ---
+- groupRef: "pass-sci-plant"
+  subject: "science"
+  topic: "science/biology"
+  lesson: "science/biology/scientific-method"
+  difficulty: 1
+  payload:
+    question_text: "In the described experiment, what functions as the independent variable?"
+    correct_answers:
+      - "The type of soil medium used"
+    wrong_answers:
+      - "The amount of water delivered"
+      - "The absolute transpirational velocity"
+      - "The ambient temperature of the chambers"
+
+- groupRef: "pass-sci-plant"
+  subject: "science"
+  topic: "science/biology"
+  lesson: "science/biology/scientific-method"
+  difficulty: 2
+  payload:
+    question_text: "Why were chamber humidity, temperature, and baseline water volume held constant across all groups?"
+    correct_answers:
+      - "To isolate soil type as the single causative factor influencing water absorption parameters."
+    wrong_answers:
+      - "To speed up the total transpirational depletion phase window."
+      - "To ensure that all five tomato saplings grew at exactly the same scale profile."
+      - "To prevent volcanic ash tuff from completely drying out under ambient lights."
+
+- groupRef: "pass-sci-plant"
+  subject: "science"
+  topic: "science/biology"
+  lesson: "science/biology/data-analysis"
+  difficulty: 2
+  payload:
+    question_text: "According to the study findings, which soil configuration exhibited the lowest water retention capabilities?"
+    correct_answers:
+      - "Sandy soil"
+    wrong_answers:
+      - "Clay loam"
+      - "Volcanic ash tuff"
+      - "Both clay loam and sandy soil performed equally"
+
+- groupRef: "pass-sci-plant"
+  subject: "science"
+  topic: "science/biology"
+  lesson: "science/biology/scientific-method"
+  difficulty: 3
+  payload:
+    question_text: "Which hypothetical observation would most directly contradict the conclusions drawn from the 72-hour study window?"
+    correct_answers:
+      - "Plants inside sandy soil showing a slower transpirational depletion rate than plants inside clay loam under identical humidity parameters."
+    wrong_answers:
+      - "Volcanic ash tuff absorbing water faster than standard high-density clay variants."
+      - "Group B displaying lower stomatal pore contraction metrics under prolonged 28°C configurations."
+      - "Soil moisture charts tracking a linear reduction line across all test units."
+
+- groupRef: "pass-sci-plant"
+  subject: "science"
+  topic: "science/biology"
+  lesson: "science/biology/botany-physiology"
+  difficulty: 3
+  payload:
+    question_text: "Based on the water-holding retention behaviors noted, a farmer trying to optimize long-term root hydration for crops during dry dry spells should prefer:"
+    correct_answers:
+      - "Clay loam, due to high moisture stabilization scores."
+    wrong_answers:
+      - "Sandy soil, due to structural moisture dissipation speeds."
+      - "Volcanic tuff ash, because it forces accelerated 35% transpirational depletion curves."
+      - "A pure layout mix prioritizing rapid sandy filtration channels."

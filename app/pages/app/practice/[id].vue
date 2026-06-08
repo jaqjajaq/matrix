@@ -1,5 +1,23 @@
 <script setup lang="ts">
+// @ts-expect-error No types for some reason
 import { useCountdown } from '@vueuse/core';
+
+interface QuizQuestion {
+  id: string;
+  group_id?: string | null;
+  question: string;
+  options: string[];
+  correct_index: number;
+  group?: {
+    title: string;
+    content: string;
+  } | null;
+}
+
+interface QuizPayload {
+  questions: QuizQuestion[];
+  status: string;
+}
 
 const route = useRoute();
 const supabase = useSupabaseClient();
@@ -21,7 +39,7 @@ definePageMeta({
 });
 
 // The primary key index ensures this query fetches the data instantly
-const { data: quizData, error } = await useAsyncData(`quiz-${route.params.id}`, async () => {
+const { data: quizData, error } = await useAsyncData<QuizPayload>(`quiz-${route.params.id}`, async () => {
     const { data, error: queryError } = await supabase
         .from('quizzes')
         .select('questions, status')
@@ -30,16 +48,15 @@ const { data: quizData, error } = await useAsyncData(`quiz-${route.params.id}`, 
 
     if (queryError) throw queryError;
 
-    return data;
+    return data as unknown as QuizPayload;
 });
 
 const currentQuestion = ref(0);
 
-const question = computed(() => {
-    if (!quizData.value!.questions) return null;
-
-    return quizData.value!.questions[currentQuestion.value]
-})
+const question = computed<QuizQuestion | null>(() => {
+  if (!quizData.value?.questions || quizData.value.questions.length === 0) return null;
+  return quizData.value.questions[currentQuestion.value] || null;
+});
 
 const progress = computed(() => currentQuestion.value + 1);
 
@@ -86,19 +103,20 @@ function jumpToQuestion(index: number) {
                 <div class='flex flex-col gap-8'>
                     <!-- Question progress -->
                     <div class="text-muted font-semibold">
-                        Question {{ currentQuestion + 1 }} of {{ quizData!.questions.length }}
-                        <UProgress v-model="progress" class="mt-2" :min="0" :max="quizData!.questions.length" />
+                        Question {{ currentQuestion + 1 }} of {{ quizData?.questions?.length ?? 0 }}
+                        <UProgress v-model="progress" class="mt-2" :min="0" :max="quizData?.questions?.length ?? 0" />
                     </div>
+
                     <div class="flex flex-row gap-8">
                         <!-- Optional question context/passage -->
-                        <div class="bg-elevated/25 border border-default h-full rounded-xl p-8 max-w-lg" v-if="question?.group_id">
-                            <h1 class="text-xl font-bold mb-2">Group Title</h1>
+                        <div class="bg-elevated/25 border border-default h-fit rounded-xl p-8 max-w-lg" v-if="question?.group_id">
+                            <h1 class="text-xl font-bold mb-2">{{ question.group!.title }}</h1>
                             <p class="text-sm">
-                                {{ passageText }}
+                                {{ question.group!.content }}
                             </p>
                         </div>
 
-                        <div class="flex flex-col gap-8 w-full">
+                        <div class="flex flex-col gap-8 w-full pb-16">
                             <!-- Question text -->
                             <div class="bg-elevated/25 border border-default rounded-xl p-8">
                                 <div class="flex flex-row justify-between mb-2">
@@ -107,28 +125,27 @@ function jumpToQuestion(index: number) {
                                         base: 'p-1'
                                     }" />
                                 </div>
-                                <p class="text-xl" v-math="question.question">
-                                    {{ question.question }}
+                                <p class="text-xl" v-math="question?.question">
+                                    {{ question?.question }}
                                 </p>
                             </div>
 
                             <div class="flex flex-col gap-6">
-                                <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
-                                    <UIcon name="gravity-ui:circle-letter-a" class="size-6" />
-                                    <span v-math="question.options[0]">{{ question.options[0] }}</span>
-                                </div>
-                                <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
-                                    <UIcon name="gravity-ui:circle-letter-b" class="size-6" />
-                                    <span v-math="question.options[1]">{{ question.options[1] }}</span>
-                                </div>
-                                <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
-                                    <UIcon name="gravity-ui:circle-letter-c" class="size-6" />
-                                    <span v-math="question.options[2]">{{ question.options[2] }}</span>
-                                </div>
-                                <div class="bg-elevated/25 border border-default p-4 rounded-xl text-xl flex items-center gap-2">
-                                    <UIcon name="gravity-ui:circle-letter-d" class="size-6" />
-                                    <span v-math="question.options[3]">{{ question.options[3] }}</span>
-                                </div>
+                                <button 
+                                    v-for="(option, index) in question?.options" 
+                                    :key="index"
+                                    class="
+                                        bg-elevated/25 border border-default p-4 rounded-xl text-xl
+                                        hover:bg-primary/25 hover:cursor-pointer hover:border-primary transition
+                                        flex items-start gap-2
+                                    "
+                                >
+                                    <UIcon 
+                                        :name="`gravity-ui:circle-letter-${String.fromCharCode(97 + index)}`" 
+                                        class="size-6 shrink-0 mt-0.5" 
+                                    />
+                                    <span v-math="option" class="text-left">{{ option }}</span>
+                                </button>
                             </div>
 
                             <div class="flex flex-row justify-between">
@@ -149,7 +166,7 @@ function jumpToQuestion(index: number) {
                     </div>
 
                     <div class="grid grid-cols-6 gap-4 place-items-center mt-4">
-                        <UButton v-for="(q, index) in quizData!.questions" :key="q.id" class="w-fit" @click="jumpToQuestion(index)">
+                        <UButton v-for="(q, index) in quizData?.questions" :key="q.id" class="w-fit" @click="jumpToQuestion(index)">
                             {{ index + 1 }}
                         </UButton>
                     </div>

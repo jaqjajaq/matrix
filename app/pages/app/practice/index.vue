@@ -7,10 +7,24 @@ definePageMeta({
 
 const fetchedQuestions = ref<any>('hey');
 
+type QuizConfiguration = {
+  total?: number,
+  subjects?: string[],
+  topics?: string[],
+  lessons?: string[],
+  difficulties?: number[],
+  courses?: string[],
+}
+
 async function fetchQuestions() {
   const { data: questions, error } = await supabase.functions.invoke('create-quiz', {
-    body: { config: { limit: 20 } }
-  })
+    body: { 
+      config: { 
+        total: 20,
+        subjects: ['english', 'science'],
+      }
+    }
+  });
 
   fetchedQuestions.value = questions;
   console.log(questions);
