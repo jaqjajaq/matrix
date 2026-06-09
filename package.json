@@ -7,7 +7,8 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "generate-types": "pnpm dlx supabase gen types typescript --project-id \"ocpfldbbinrppthmncyr\" > ./app/types/database.types.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.109",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // @ts-expect-error No types for some reason
-import { useCountdown } from '@vueuse/core';
+import { useCountdown, onKeyStroke } from '@vueuse/core';
 
 interface QuizQuestion {
   id: string;
@@ -17,6 +17,7 @@ interface QuizQuestion {
 interface QuizPayload {
   questions: QuizQuestion[];
   status: string;
+  chosen_answers?: (number | null)[];
 }
 
 const route = useRoute();
@@ -42,8 +43,8 @@ definePageMeta({
 const { data: quizData, error } = await useAsyncData<QuizPayload>(`quiz-${route.params.id}`, async () => {
     const { data, error: queryError } = await supabase
         .from('quizzes')
-        .select('questions, status')
-        .eq('id', route.params.id!)
+        .select('questions, status, chosen_answers')
+        .eq('id', route.params.id as string)
         .single();
 
     if (queryError) throw queryError;
@@ -51,36 +52,61 @@ const { data: quizData, error } = await useAsyncData<QuizPayload>(`quiz-${route.
     return data as unknown as QuizPayload;
 });
 
-const currentQuestion = ref(0);
+const currentQuestionIndex = ref(0);
+const currentQuestionNumber = computed(() => currentQuestionIndex.value + 1);
 
 const question = computed<QuizQuestion | null>(() => {
   if (!quizData.value?.questions || quizData.value.questions.length === 0) return null;
-  return quizData.value.questions[currentQuestion.value] || null;
+  return quizData.value.questions[currentQuestionIndex.value] || null;
 });
 
-const progress = computed(() => currentQuestion.value + 1);
-
-const passageText = `test`
-
 function nextQuestion() {
-    const index = currentQuestion.value;
+    const index = currentQuestionIndex.value;
 
     if (index < quizData.value!.questions.length - 1)
-        currentQuestion.value = index + 1;
+        currentQuestionIndex.value = index + 1;
 }
 
 function previousQuestion() {
-    const index = currentQuestion.value;
+    const index = currentQuestionIndex.value;
 
     if (index > 0)
-        currentQuestion.value = index - 1;
+        currentQuestionIndex.value = index - 1;
 }
 
 function jumpToQuestion(index: number) {
     const clampedIndex = Math.min(Math.max(index, 0), quizData.value!.questions.length);
 
-    currentQuestion.value = clampedIndex;
+    currentQuestionIndex.value = clampedIndex;
 }
+
+const chosenAnswers = ref(quizData.value?.chosen_answers ?? []);
+
+function chooseAnswer(optionIndex: number) {
+    chosenAnswers.value[currentQuestionIndex.value] = optionIndex;
+
+    supabase
+        .from('quizzes')
+        .update({ 
+            chosen_answers: chosenAnswers.value as number[]
+        })
+        .eq('id', route.params.id as string)
+        .then(({ error }) => {
+            if (error) console.error('Supabase real-time progress update failed:', error.message)
+        });
+}
+
+onKeyStroke(['ArrowRight'], (e: Event) => {
+  e.preventDefault()
+
+  nextQuestion();
+});
+
+onKeyStroke(['ArrowLeft'], (e: Event) => {
+  e.preventDefault()
+
+  previousQuestion();
+});
 </script>
 
 <template>
@@ -103,8 +129,8 @@ function jumpToQuestion(index: number) {
                 <div class='flex flex-col gap-8'>
                     <!-- Question progress -->
                     <div class="text-muted font-semibold">
-                        Question {{ currentQuestion + 1 }} of {{ quizData?.questions?.length ?? 0 }}
-                        <UProgress v-model="progress" class="mt-2" :min="0" :max="quizData?.questions?.length ?? 0" />
+                        Question {{ currentQuestionNumber }} of {{ quizData?.questions?.length ?? 0 }}
+                        <UProgress v-model="currentQuestionNumber" class="mt-2" :min="0" :max="quizData?.questions?.length ?? 0" />
                     </div>
 
                     <div class="flex flex-row gap-8">
@@ -120,7 +146,7 @@ function jumpToQuestion(index: number) {
                             <!-- Question text -->
                             <div class="bg-elevated/25 border border-default rounded-xl p-8">
                                 <div class="flex flex-row justify-between mb-2">
-                                    <p class="text-muted font-semibold">Question {{ currentQuestion + 1 }}</p>
+                                    <p class="text-muted font-semibold">Question {{ currentQuestionNumber }}</p>
                                     <UButton  icon="i-lucide-bookmark" size="md" color="neutral" variant="ghost" :ui="{
                                         base: 'p-1'
                                     }" />
@@ -134,17 +160,22 @@ function jumpToQuestion(index: number) {
                                 <button 
                                     v-for="(option, index) in question?.options" 
                                     :key="index"
-                                    class="
-                                        bg-elevated/25 border border-default p-4 rounded-xl text-xl
-                                        hover:bg-primary/25 hover:cursor-pointer hover:border-primary transition
-                                        flex items-start gap-2
-                                    "
+                                    :class="[
+                                        // 1. Baseline layout styles applied to EVERY single button choice card
+                                        'p-4 border rounded-xl transition-all text-left flex items-center gap-3 w-full',
+                                        
+                                        // 2. Dynamic Toggle: If this specific option index is the one they clicked
+                                        chosenAnswers[currentQuestionIndex] === index
+                                        ? 'border-primary bg-primary/10 text-primary-400 font-medium ring-2 ring-primary/20'
+                                        : 'border-default bg-elevated/25 text-default hover:border-muted'
+                                    ]"
+                                    @click="chooseAnswer(index)"
                                 >
                                     <UIcon 
                                         :name="`gravity-ui:circle-letter-${String.fromCharCode(97 + index)}`" 
                                         class="size-6 shrink-0 mt-0.5" 
                                     />
-                                    <span v-math="option" class="text-left">{{ option }}</span>
+                                    <span v-math="option">{{ option }}</span>
                                 </button>
                             </div>
 
