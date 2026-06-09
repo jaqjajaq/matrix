@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // @ts-expect-error No types for some reason
-import { useCountdown, onKeyStroke } from '@vueuse/core';
+import { useCountdown, useDebounceFn, onKeyStroke } from '@vueuse/core';
 
 interface QuizQuestion {
   id: string;
@@ -60,31 +60,7 @@ const question = computed<QuizQuestion | null>(() => {
   return quizData.value.questions[currentQuestionIndex.value] || null;
 });
 
-function nextQuestion() {
-    const index = currentQuestionIndex.value;
-
-    if (index < quizData.value!.questions.length - 1)
-        currentQuestionIndex.value = index + 1;
-}
-
-function previousQuestion() {
-    const index = currentQuestionIndex.value;
-
-    if (index > 0)
-        currentQuestionIndex.value = index - 1;
-}
-
-function jumpToQuestion(index: number) {
-    const clampedIndex = Math.min(Math.max(index, 0), quizData.value!.questions.length);
-
-    currentQuestionIndex.value = clampedIndex;
-}
-
-const chosenAnswers = ref(quizData.value?.chosen_answers ?? []);
-
-function chooseAnswer(optionIndex: number) {
-    chosenAnswers.value[currentQuestionIndex.value] = optionIndex;
-
+function updateServerAnswers() {
     supabase
         .from('quizzes')
         .update({ 
@@ -95,6 +71,47 @@ function chooseAnswer(optionIndex: number) {
             if (error) console.error('Supabase real-time progress update failed:', error.message)
         });
 }
+
+const debounceSaveAnswers = useDebounceFn(() => {
+    updateServerAnswers();
+}, 1000);
+
+function nextQuestion() {
+    const index = currentQuestionIndex.value;
+
+    if (index < quizData.value!.questions.length - 1)
+        currentQuestionIndex.value = index + 1;
+
+    debounceSaveAnswers();
+}
+
+function previousQuestion() {
+    const index = currentQuestionIndex.value;
+
+    if (index > 0)
+        currentQuestionIndex.value = index - 1;
+
+    debounceSaveAnswers();
+}
+
+function jumpToQuestion(index: number) {
+    const clampedIndex = Math.min(Math.max(index, 0), quizData.value!.questions.length);
+
+    currentQuestionIndex.value = clampedIndex;
+
+    updateServerAnswers();
+}
+
+const chosenAnswers = ref(quizData.value?.chosen_answers ?? []);
+
+function chooseAnswer(optionIndex: number) {
+    chosenAnswers.value[currentQuestionIndex.value] = optionIndex;
+
+    debounceSaveAnswers.cancel();
+    updateServerAnswers();
+}
+
+
 
 onKeyStroke(['ArrowRight'], (e: Event) => {
   e.preventDefault()
