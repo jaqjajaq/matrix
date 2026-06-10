@@ -28,7 +28,7 @@ definePageMeta({
 const { data: quizData, error } = await useAsyncData<QuizPayload>(`quiz-${route.params.id}`, async () => {
     const { data, error: queryError } = await supabase
         .from('quizzes')
-        .select('questions, status, chosen_answers')
+        .select('*')
         .eq('id', route.params.id as string)
         .single();
 
@@ -62,5 +62,5 @@ const status = computed(() => quizData.value?.status);
 
 <template>
     <QuizLivePage v-if="status === 'in_progress'" :quizData="quizData!" />
-    <QuizReviewPage v-else />
+    <QuizReviewPage v-else :quizData="quizData!" />
 </template>

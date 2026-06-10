@@ -4,6 +4,8 @@ import { useCountdown, useDebounceFn, onKeyStroke } from '@vueuse/core';
 
 const { quizData } = defineProps<{ quizData: QuizPayload }>();
 
+const toast = useToast();
+
 interface QuizQuestion {
   id: string;
   group_id?: string | null;
@@ -109,6 +111,29 @@ onKeyStroke(['ArrowLeft'], (e: Event) => {
 
   previousQuestion();
 });
+
+const isSubmitLoading = ref(false);
+
+async function submitQuiz() {
+    isSubmitLoading.value = true;
+
+    const { data, error } = await supabase.functions.invoke('submit-quiz', {
+        body: { 
+            quiz_id: route.params.id
+        }
+    });
+
+    console.log(route.params.id)
+    console.error(data)
+
+    if (error) { 
+        showError({
+            statusText: error.message
+        }) 
+    };
+
+    isSubmitLoading.value = false;
+}
 </script>
 
 <template>
@@ -203,6 +228,10 @@ onKeyStroke(['ArrowLeft'], (e: Event) => {
                             {{ index + 1 }}
                         </UButton>
                     </div>
+
+                    <UButton class="mt-4" @click="submitQuiz" :loading="isSubmitLoading">
+                        Submit Quiz
+                    </UButton>
                 </div>
             </div>
         </template>
