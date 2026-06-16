@@ -14,20 +14,21 @@ interface QuizAnswers {
 }
 
 interface QuizQuestion {
-  id: string;
-  group_id?: string | null;
-  question: string;
-  options: string[];
-  group?: {
+    id: string;
+    group_id?: string | null;
+    question: string;
+    options: string[];
+    group?: {
     title: string;
     content: string;
-  } | null;
+    } | null;
 }
 
 interface QuizPayload {
-  questions: QuizQuestion[];
-  status: string;
-  chosen_answers?: (number | null)[];
+    title: string;
+    questions: QuizQuestion[];
+    status: string;
+    chosen_answers?: (number | null)[];
 }
 
 const route = useRoute();
@@ -184,10 +185,15 @@ function getOptionStyles(index: number): string {
 
         <template #body>
             <div class="grid grid-cols-[4fr_1fr] gap-8 h-full">
-                <div class='flex flex-col gap-8'>
+                <div class='flex flex-col'>
+                    
                     <!-- Question progress -->
-                    <div class="text-muted font-semibold">
-                        Question {{ currentQuestionNumber }} of {{ quizData?.questions?.length ?? 0 }}
+                    <div class="mb-8">
+                        <div class="flex flex-row justify-between items-end">
+                            <span class="text-2xl font-bold">{{ quizData.title }}</span>
+                            <span class="text-muted font-semibold ">Question {{ currentQuestionNumber }} of {{ quizData?.questions?.length ?? 0 }}</span>
+                        </div>
+                        
                         <UProgress v-model="currentQuestionNumber" class="mt-2" :min="0" :max="quizData?.questions?.length ?? 0" />
                     </div>
 

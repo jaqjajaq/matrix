@@ -1,7 +1,7 @@
 <script setup lang="ts">
 interface QuizAnswers {
     answer_key: {
-        correct_index: number,
+        correctIndex: number,
         explanation: string,
     }[];
 }
@@ -21,6 +21,7 @@ interface QuizQuestion {
 interface QuizPayload {
     questions: QuizQuestion[];
     status: string;
+    title: string;
     chosen_answers?: (number | null)[];
 }
 
@@ -43,7 +44,7 @@ const [
         const { data, error: queryError } = await supabase
             .from('quizzes')
             .select('*')
-            .eq('id', route.params.id as string)
+            .eq('id', quizId)
             .maybeSingle();
 
         if (queryError) throw queryError;
@@ -55,7 +56,7 @@ const [
         const { data, error: queryError } = await supabase
             .from('quiz_answers')
             .select('answer_key')
-            .eq('quiz_id', route.params.id as string)
+            .eq('quiz_id', quizId)
             .maybeSingle();
 
         if (queryError) console.error(queryError);
