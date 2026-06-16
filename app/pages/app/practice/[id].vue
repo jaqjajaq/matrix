@@ -75,6 +75,6 @@ if (answerError.value) console.error(answerError.value);
 </script>
 
 <template>
-    <QuizLivePage :quizData="quizData!" :quizAnswers="quizAnswerData" />
+    <Quiz :quizData="quizData!" :quizAnswers="quizAnswerData" />
     <!-- <QuizReviewPage v-else :quizData="quizData!" /> -->
 </template>

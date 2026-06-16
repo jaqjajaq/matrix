@@ -167,6 +167,8 @@ export type Database = {
           questions: Json
           score: Json | null
           status: string
+          submitted_at: string | null
+          title: string
           user_id: string
         }
         Insert: {
@@ -177,6 +179,8 @@ export type Database = {
           questions: Json
           score?: Json | null
           status?: string
+          submitted_at?: string | null
+          title?: string
           user_id?: string
         }
         Update: {
@@ -187,6 +191,8 @@ export type Database = {
           questions?: Json
           score?: Json | null
           status?: string
+          submitted_at?: string | null
+          title?: string
           user_id?: string
         }
         Relationships: []

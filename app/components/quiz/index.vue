@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { BreadcrumbItem } from '@nuxt/ui'
 // @ts-expect-error No types for some reason
 import { useCountdown, useDebounceFn, onKeyStroke } from '@vueuse/core';
 
@@ -128,9 +129,6 @@ async function submitQuiz() {
         }
     });
 
-    console.log(route.params.id)
-    console.error(data)
-
     if (error) { 
         showError({
             statusText: error.message
@@ -166,20 +164,31 @@ function getOptionStyles(index: number): string {
 
     return `${baseStyles} border-default bg-elevated/25 text-default hover:border-muted`;
 }
+
+const breadcrumb: BreadcrumbItem[] = [
+    {
+        label: 'Practice',
+        to: '/app/practice'
+    },
+    {
+        label: quizData.title,
+        to: `#`
+    },
+]
 </script>
 
 <template>
     <UDashboardPanel id="quiz" :ui="{ body: 'p-16!' }">
         <template #header>
             <UDashboardNavbar title="Practice">
-                <template #leading>
+                <template #left>
                     <UDashboardSidebarCollapse />
+                    <UBreadcrumb :items="breadcrumb" />
                 </template>
 
                 <template #right>
                     <TokenDisplay></TokenDisplay>
                 </template>
-
             </UDashboardNavbar>
         </template>
 
