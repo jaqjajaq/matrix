@@ -1,8 +1,32 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-@theme {
+@theme static {
   --font-sans: "Manrope", "sans-serif";
+
+  --color-jade-50: oklch(0.947 0.074 165.71);
+  --color-jade-100: oklch(0.894 0.165 165.57);
+  --color-jade-200: oklch(0.8 0.158 165.49);
+  --color-jade-300: oklch(0.714 0.141 165.78);
+  --color-jade-400: oklch(0.623 0.123 165.49);
+  --color-jade-500: oklch(0.538 0.106 165.53);
+  --color-jade-600: oklch(0.464 0.092 164.98);
+  --color-jade-700: oklch(0.378 0.075 165.43);
+  --color-jade-800: oklch(0.293 0.058 165.51);
+  --color-jade-900: oklch(0.217 0.043 165.25);
+  --color-jade-950: oklch(0.174 0.035 163.66);
+
+  --color-gold-50: oklch(0.959 0.024 59.41);
+  --color-gold-100: oklch(0.926 0.044 58.43);
+  --color-gold-200: oklch(0.842 0.109 64.53);
+  --color-gold-300: oklch(0.764 0.154 70.79);
+  --color-gold-400: oklch(0.678 0.137 70.7);
+  --color-gold-500: oklch(0.583 0.118 70.15);
+  --color-gold-600: oklch(0.497 0.1 70.59);
+  --color-gold-700: oklch(0.409 0.083 70.46);
+  --color-gold-800: oklch(0.323 0.065 71.15);
+  --color-gold-900: oklch(0.227 0.045 71.48);
+  --color-gold-950: oklch(0.178 0.036 70.24);
 }
 
 @layer utilities {

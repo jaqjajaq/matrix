@@ -1,66 +1,79 @@
 <script setup lang="ts">
+interface QuizAnswers {
+    answer_key: {
+        correct_index: number,
+        explanation: string,
+    }[];
+}
+
 interface QuizQuestion {
-  id: string;
-  group_id?: string | null;
-  question: string;
-  options: string[];
-  correct_index: number;
-  group?: {
-    title: string;
-    content: string;
-  } | null;
+    id: string;
+    group_id?: string | null;
+    question: string;
+    options: string[];
+    correct_index: number;
+    group?: {
+        title: string;
+        content: string;
+    } | null;
 }
 
 interface QuizPayload {
-  questions: QuizQuestion[];
-  status: string;
-  chosen_answers?: (number | null)[];
+    questions: QuizQuestion[];
+    status: string;
+    chosen_answers?: (number | null)[];
 }
 
 const route = useRoute();
 const supabase = useSupabaseClient();
 
+const quizId = route.params.id as string;
+
 definePageMeta({
     layout: 'sidebar'
 });
 
-// The primary key index ensures this query fetches the data instantly
-const { data: quizData, error } = await useAsyncData<QuizPayload>(`quiz-${route.params.id}`, async () => {
-    const { data, error: queryError } = await supabase
-        .from('quizzes')
-        .select('*')
-        .eq('id', route.params.id as string)
-        .single();
+const [
+    { data: quizData, error: quizError },
+    { data: quizAnswerData, error: answerError }
+] = await Promise.all([
 
-    if (queryError) { 
-        // toast error?
+    // Query A: Public Canvas Data Stream
+    useAsyncData<QuizPayload>(`quiz-${route.params.id}`, async () => {
+        const { data, error: queryError } = await supabase
+            .from('quizzes')
+            .select('*')
+            .eq('id', route.params.id as string)
+            .maybeSingle();
 
-        throw queryError
-    };
+        if (queryError) throw queryError;
+        return data as unknown as QuizPayload;
+    }),
 
-    return data as unknown as QuizPayload;
-});
+    // Query B: Protected Answer Key Data Stream
+    useAsyncData<QuizAnswers>(`quiz-answers-${route.params.id}`, async () => {
+        const { data, error: queryError } = await supabase
+            .from('quiz_answers')
+            .select('answer_key')
+            .eq('quiz_id', route.params.id as string)
+            .maybeSingle();
 
-if (error.value) {
-    throw createError({
-        statusCode: 500,
-        statusMessage: 'Failed to establish connection with the database.',
-        fatal: true
-    });
+        if (queryError) console.error(queryError);
+        return data as unknown as QuizAnswers;
+    })
+]);
+
+if (quizError.value) {
+    throw createError({ statusCode: 500, statusMessage: 'Database connection failed.', fatal: true });
 }
-
 if (!quizData.value) {
-    throw createError({
-        statusCode: 404,
-        statusMessage: 'This quiz practice session could not be found.',
-        fatal: true
-    });
+    throw createError({ statusCode: 404, statusMessage: 'This quiz session could not be found.', fatal: true });
 }
 
-const status = computed(() => quizData.value?.status);
+if (answerError.value) console.error(answerError.value);
 </script>
 
 <template>
-    <QuizLivePage v-if="status === 'in_progress'" :quizData="quizData!" />
-    <QuizReviewPage v-else :quizData="quizData!" />
+    <QuizLivePage :quizData="quizData!" :quizAnswers="quizAnswerData" />
+    <!-- <QuizReviewPage v-else :quizData="quizData!" /> -->
 </template>

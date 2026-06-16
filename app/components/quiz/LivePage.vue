@@ -2,16 +2,22 @@
 // @ts-expect-error No types for some reason
 import { useCountdown, useDebounceFn, onKeyStroke } from '@vueuse/core';
 
-const { quizData } = defineProps<{ quizData: QuizPayload }>();
+const { quizData, quizAnswers } = defineProps<{ quizData: QuizPayload, quizAnswers?: QuizAnswers }>();
 
 const toast = useToast();
+
+interface QuizAnswers {
+    answer_key: {
+        correctIndex: number,
+        explanation: string,
+    }[];
+}
 
 interface QuizQuestion {
   id: string;
   group_id?: string | null;
   question: string;
   options: string[];
-  correct_index: number;
   group?: {
     title: string;
     content: string;
@@ -46,6 +52,8 @@ const question = computed<QuizQuestion | null>(() => {
   if (!quizData?.questions || quizData.questions.length === 0) return null;
   return quizData.questions[currentQuestionIndex.value] || null;
 });
+
+const chosenAnswers = ref(quizData.chosen_answers ?? []);
 
 function updateServerAnswers() {
     supabase
@@ -89,16 +97,12 @@ function jumpToQuestion(index: number) {
     updateServerAnswers();
 }
 
-const chosenAnswers = ref(quizData.chosen_answers ?? []);
-
 function chooseAnswer(optionIndex: number) {
     chosenAnswers.value[currentQuestionIndex.value] = optionIndex;
 
     debounceSaveAnswers.cancel();
     updateServerAnswers();
 }
-
-
 
 onKeyStroke(['ArrowRight'], (e: Event) => {
   e.preventDefault()
@@ -133,6 +137,33 @@ async function submitQuiz() {
     };
 
     isSubmitLoading.value = false;
+}
+
+function getOptionStyles(index: number): string {
+    const baseStyles = 'p-4 border rounded-xl transition-all text-left flex items-center gap-3 w-full';
+
+    const currentChoice = chosenAnswers.value[currentQuestionIndex.value];
+    const isSelected = currentChoice === index;
+
+    const correctAnswerIndex = quizAnswers?.answer_key?.[currentQuestionIndex.value]?.correctIndex;
+    const isCorrectAnswer = correctAnswerIndex === index;
+
+    // Right answer
+    if (isCorrectAnswer) {
+        return `${baseStyles} border-emerald-500 bg-emerald-500/10 text-emerald-400 font-medium ring-2 ring-emerald-500/20`;
+    }
+
+    // Wrong answer
+    if (isSelected && !isCorrectAnswer) {
+        
+        return `${baseStyles} border-rose-500 bg-rose-500/10 text-rose-400 font-medium ring-2 ring-rose-500/20`;
+    }
+
+    if (isSelected) {
+        return `${baseStyles} border-primary bg-primary/10 text-primary-400 font-medium ring-2 ring-primary/20`;
+    }
+
+    return `${baseStyles} border-default bg-elevated/25 text-default hover:border-muted`;
 }
 </script>
 
@@ -187,16 +218,9 @@ async function submitQuiz() {
                                 <button 
                                     v-for="(option, index) in question?.options" 
                                     :key="index"
-                                    :class="[
-                                        // 1. Baseline layout styles applied to EVERY single button choice card
-                                        'p-4 border rounded-xl transition-all text-left flex items-center gap-3 w-full',
-                                        
-                                        // 2. Dynamic Toggle: If this specific option index is the one they clicked
-                                        chosenAnswers[currentQuestionIndex] === index
-                                        ? 'border-primary bg-primary/10 text-primary-400 font-medium ring-2 ring-primary/20'
-                                        : 'border-default bg-elevated/25 text-default hover:border-muted'
-                                    ]"
+                                    :class="getOptionStyles(index)"
                                     @click="chooseAnswer(index)"
+                                    :disabled="quizData.status === 'submitted'"
                                 >
                                     <UIcon 
                                         :name="`gravity-ui:circle-letter-${String.fromCharCode(97 + index)}`" 
@@ -204,6 +228,13 @@ async function submitQuiz() {
                                     />
                                     <span v-math="option">{{ option }}</span>
                                 </button>
+
+                                <div v-if="quizAnswers" class="bg-primary/10 border border-primary rounded-xl p-4">
+                                    <h1 class="font-bold text-xl text-primary mb-1">Explanation</h1>
+                                    <span v-math="quizAnswers.answer_key![currentQuestionIndex]!.explanation">
+                                        {{ quizAnswers.answer_key![currentQuestionIndex]!.explanation }}
+                                    </span>
+                                </div>
                             </div>
 
                             <div class="flex flex-row justify-between">
@@ -211,11 +242,7 @@ async function submitQuiz() {
                                 <UButton size="xl" trailing-icon="i-lucide-arrow-right" @click="nextQuestion">Next Question</UButton>
                             </div>
                         </div>
-
-                        
                     </div>
-                    
-                    
                 </div>
 
                 <div class="bg-elevated/25 border border-default p-4 rounded-xl h-fit">

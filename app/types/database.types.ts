@@ -129,6 +129,35 @@ export type Database = {
           },
         ]
       }
+      quiz_answers: {
+        Row: {
+          answer_key: Json[]
+          id: string
+          quiz_id: string
+          user_id: string
+        }
+        Insert: {
+          answer_key?: Json[]
+          id?: string
+          quiz_id?: string
+          user_id: string
+        }
+        Update: {
+          answer_key?: Json[]
+          id?: string
+          quiz_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_answers_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: true
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quizzes: {
         Row: {
           chosen_answers: number[] | null
