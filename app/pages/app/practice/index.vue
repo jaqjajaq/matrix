@@ -7,7 +7,6 @@ const toast = useToast();
 const isCreateLoading = ref(false);
 const isSubmitAndCreateLoading = ref(false);
 const openAbandonQuizModal = ref(false);
-const quizIdInProgress = ref();
 
 definePageMeta({
     layout: 'sidebar',
@@ -34,13 +33,13 @@ const { data: quizzes, error, refresh } = await useAsyncData(`get-quizzes-${user
 })
 if (error.value) console.error(error.value);
 
+const quizIdInProgress = computed(() => quizzes.value?.find(quiz => quiz.status === 'in_progress')?.id)
+
 
 async function createQuiz() {
     isCreateLoading.value = true;
 
     await refresh();
-
-    quizIdInProgress.value = quizzes.value?.find(quiz => quiz.status === 'in_progress')?.id;
     
     if (quizIdInProgress.value) {
         isCreateLoading.value = false;
@@ -87,7 +86,7 @@ async function submitQuiz(id: string) {
 async function submitAndCreateQuiz() {
     isSubmitAndCreateLoading.value = true;
     
-    const { data, error } = await submitQuiz(quizIdInProgress.value);
+    const { data, error } = await submitQuiz(quizIdInProgress.value!);
 
     if (error) {
         console.error(error);

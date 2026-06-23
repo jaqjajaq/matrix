@@ -230,6 +230,20 @@ const breadcrumb: BreadcrumbItem[] = [
                             </div>
 
                             <div class="flex flex-col gap-6">
+                                <div 
+                                    v-if="quizData.status === 'submitted' && !(chosenAnswers[currentQuestionIndex])"
+                                    class="
+                                        p-4 border rounded-xl transition-all text-left flex items-center gap-3 w-full
+                                        border-rose-500 bg-rose-500/10 text-rose-400 font-medium ring-2 ring-rose-500/20
+                                    "
+                                >
+                                    <UIcon 
+                                        name="lucide:circle-x" 
+                                        class="size-6 shrink-0 mt-0.5" 
+                                    />
+                                    No choice selected
+                                </div>
+
                                 <button 
                                     v-for="(option, index) in question?.options" 
                                     :key="index"
