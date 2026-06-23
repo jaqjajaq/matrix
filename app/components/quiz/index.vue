@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { BreadcrumbItem } from '@nuxt/ui'
 // @ts-expect-error No types for some reason
-import { useCountdown, useDebounceFn, onKeyStroke } from '@vueuse/core';
+import { useDebounceFn, onKeyStroke } from '@vueuse/core';
 
 const { quizData, quizAnswers } = defineProps<{ quizData: QuizPayload, quizAnswers?: QuizAnswers }>();
 
@@ -30,22 +30,54 @@ interface QuizPayload {
     questions: QuizQuestion[];
     status: string;
     chosen_answers?: (number | null)[];
+    ends_at: string;
 }
 
 const route = useRoute();
 const supabase = useSupabaseClient();
 
-const countdownSeconds = 300
-const countdown = useCountdown(countdownSeconds, {
-  onComplete() {
+const timeRemaining = ref<number>(0);
 
-  },
-  onTick() {
+// Automatically formats seconds into MM:SS layout structures
+const formattedTime = computed(() => {
+    if (timeRemaining.value <= 0) return '00:00';
+    const minutes = Math.floor(timeRemaining.value / 60);
+    const seconds = timeRemaining.value % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+});
 
-  }
-})
+function syncCountdownTick() {
+    if (!quizData?.ends_at) return;
 
-countdown.start();
+    const deadlineUnix = new Date(quizData?.ends_at).getTime();
+    const currentSystemUnix = Date.now();
+
+    // Calculate remaining window space
+    const secondsLeft = Math.floor((deadlineUnix - currentSystemUnix) / 1000);
+
+    if (secondsLeft <= 0) {
+        timeRemaining.value = 0;
+
+        if (submitOnce.value === false)
+            submitQuiz(); // ⏰ Time is up! Trigger immediate automated grading
+
+    } else {
+        timeRemaining.value = secondsLeft;
+    }
+}
+
+let timerIntervalId: any = null;
+
+onMounted(() => {
+    if (quizData && quizData.status === 'in_progress') {
+        syncCountdownTick(); // Run initial delta pass immediately to avoid a 00:00 flickering flash
+        timerIntervalId = setInterval(syncCountdownTick, 1000);
+    }
+});
+
+onUnmounted(() => {
+    if (timerIntervalId) clearInterval(timerIntervalId);
+});
 
 const currentQuestionIndex = ref(0);
 const currentQuestionNumber = computed(() => currentQuestionIndex.value + 1);
@@ -119,6 +151,7 @@ onKeyStroke(['ArrowLeft'], (e: Event) => {
 });
 
 const isSubmitLoading = ref(false);
+const submitOnce = ref(false);
 
 async function submitQuiz() {
     isSubmitLoading.value = true;
@@ -136,6 +169,8 @@ async function submitQuiz() {
     };
 
     isSubmitLoading.value = false;
+    submitOnce.value = true;
+    reloadNuxtApp();
 }
 
 function getOptionStyles(index: number): string {
@@ -153,7 +188,7 @@ function getOptionStyles(index: number): string {
     }
 
     // Wrong answer
-    if (isSelected && !isCorrectAnswer) {
+    if (isSelected && !isCorrectAnswer && quizData.status === 'submitted') {
         
         return `${baseStyles} border-rose-500 bg-rose-500/10 text-rose-400 font-medium ring-2 ring-rose-500/20`;
     }
@@ -275,17 +310,17 @@ const breadcrumb: BreadcrumbItem[] = [
                 </div>
 
                 <div class="bg-elevated/25 border border-default p-4 rounded-xl h-fit">
-                    <div class="bg-muted p-4 rounded-md font-semibold text-5xl">
-                        {{  new Date(unref(countdown.remaining) * 1000).toISOString().slice(11, 19) }}
+                    <div class="bg-muted p-4 rounded-md font-semibold text-5xl mb-4" v-if="quizData.status !== 'submitted'">
+                        {{ formattedTime }}
                     </div>
 
-                    <div class="grid grid-cols-6 gap-4 place-items-center mt-4">
+                    <div class="grid grid-cols-6 gap-4 place-items-center">
                         <UButton v-for="(q, index) in quizData?.questions" :key="q.id" class="w-fit" @click="jumpToQuestion(index)">
                             {{ index + 1 }}
                         </UButton>
                     </div>
 
-                    <UButton class="mt-4" @click="submitQuiz" :loading="isSubmitLoading">
+                    <UButton class="mt-4" @click="submitQuiz" :loading="isSubmitLoading" v-if="quizData.status !== 'submitted'">
                         Submit Quiz
                     </UButton>
                 </div>

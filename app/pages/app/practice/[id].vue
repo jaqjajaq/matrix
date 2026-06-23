@@ -23,6 +23,7 @@ interface QuizPayload {
     status: string;
     title: string;
     chosen_answers?: (number | null)[];
+    ends_at: string;
 }
 
 const route = useRoute();

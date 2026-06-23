@@ -19,6 +19,7 @@ type QuizConfiguration = {
     lessons?: string[],
     difficulties?: number[],
     courses?: string[],
+    minutes?: number,
 }
 
 const { data: quizzes, error, refresh } = await useAsyncData(`get-quizzes-${user.value!.sub}`, async () => {
@@ -53,6 +54,7 @@ async function createQuiz() {
             config: {
                 total: 20,
                 subjects: ['english', 'science'],
+                minutes: 2,
             }
         }
     });
